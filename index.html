@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f0281e">
 <meta property="og:title" content="Neville Caruana. I write words that sell.">
 <meta property="og:description" content="$1 million a month in ads, plus the copy, pages and automation that turn clicks into customers.">
-<meta property="og:image" content="https://peninu007.github.io/neville-caruana/img/share.jpg?v=4">
+<meta property="og:image" content="https://peninu007.github.io/neville-caruana/img/share.jpg?v=5">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f0281e'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='8'/%3E%3Cpath d='M7 27h17l8 16 8-16h17L41 55H23z'/%3E%3C/g%3E%3C/svg%3E">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Geist:wght@400..600&display=swap">
-<link rel="stylesheet" href="site.css?v=4">
+<link rel="stylesheet" href="site.css?v=5">
 </head>
 <body>
 <nav>
@@ -40,22 +40,19 @@
 <section class="meter" id="meter" data-dark>
   <p>Ad money I've put to work since you opened this page:</p>
   <output id="cash">$0.00</output>
-  <p class="r">$1 million a month is about 39 cents every second. At that speed a weak headline gets expensive fast, so I got very good at fixing them.</p>
+  <p class="r">That's $1 million a month, or 39 cents a second. At that speed you find out fast which words make money and which ones just sound nice.</p>
 </section>
 
-<section class="wide" id="shib" data-dark data-clear>
-  <div class="pin"><div class="win"><img src="img/shibuya.webp" width="1428" height="1050" loading="lazy" alt="Neville crossing Shibuya in Tokyo in the evening, crowds and neon signs around him"></div>
-  <p class="big">Everyone here is thinking about something else.<br><span>Your ad has about a second to change that.</span></p></div>
-</section>
 
-<section class="words" id="words">
+
+<section class="ind" id="words" data-i="0">
   <header>
-    <h2>Go on, fix one.</h2>
-    <p>Here's a headline that's costing somebody money. Hit the red button.</p>
+    <h2>Pick a business. I'll fix the ad.</h2>
+    <div class="tabs" role="group" aria-label="Pick a business" id="tabs"><button type="button" aria-pressed="true">Chiropractor</button><button type="button" aria-pressed="false">Gold IRA</button><button type="button" aria-pressed="false">Plumber</button><button type="button" aria-pressed="false">Affiliate site</button></div>
   </header>
+  <canvas id="toy" aria-hidden="true"></canvas>
   <div class="morph" id="morph" aria-live="polite"></div>
-  <div class="verdict"><button class="btn big" id="rewrite" type="button">Fix this headline</button><p id="why"></p></div>
-  <figure class="snap s-ramen" data-par="-60"><img src="img/ramen.webp" width="703" height="900" loading="lazy" alt="Neville giving a tired look over a bowl of ramen"><figcaption>Me, reading "Welcome to our website".</figcaption></figure>
+  <div class="verdict"><button class="btn big" id="rewrite" type="button">Fix this ad</button><p id="why"></p></div>
 </section>
 
 <section class="sites" id="sites">
@@ -63,9 +60,9 @@
     <div>
       <h2>Then I build the page that closes.</h2>
       <ol class="steps" id="steps">
-        <li><b>Say what they came for</b>The page opens with the exact thing the ad promised. People stay when they know they're in the right place.</li>
-        <li><b>Answer the worry</b>Price, proof, "is this for me?". I put the answer right where the doubt shows up.</li>
-        <li><b>One obvious button</b>If someone's ready to buy, the next step should be impossible to miss.</li>
+        <li><b>Say what the ad said</b>They clicked for one thing. Put that thing at the top, in the same words.</li>
+        <li><b>Answer what scares them</b>The price. The proof. What happens if it goes wrong. Say it before they have to ask.</li>
+        <li><b>Give them one button</b>Give people five choices and they pick leaving. I give them one.</li>
       </ol>
     </div>
     <div class="world" aria-hidden="true"><div class="pg" id="pg">
@@ -86,24 +83,28 @@
 </section>
 
 <section class="sign-off" data-dark>
-  <figure class="snap s-osaka" data-in="still" data-par="40"><img src="img/osaka.webp" width="900" height="1200" loading="lazy" alt="Neville under the running man sign in Dotonbori, Osaka"></figure>
+  <figure class="snap s-osaka" data-par="40" data-in="still"><img src="img/osaka.webp" width="900" height="1200" loading="lazy" alt="Neville under the running man sign in Dotonbori, Osaka"></figure>
   <p class="big" id="fill">Nobody walks past that sign without looking up. I want your ad to be the running man.</p>
-  <figure class="snap s-lion" data-in="jaw" data-par="-70"><img src="img/lion.webp" width="750" height="1000" loading="lazy" alt="Neville standing in front of a giant stone lion mouth at a shrine in Osaka"><figcaption>Cold traffic, as seen in Osaka.</figcaption></figure>
 </section>
 
 <section class="tools" id="tools" data-dark>
   <div class="tx">
     <h2>Drop a lead in. Go back to sleep.</h2>
-    <p>It's 2:14am and somebody wants to buy. My automations check them, write back in my voice and get the call booked before the next guy wakes up.</p>
+    <p>It's 2:14am and somebody wants to buy. You're asleep. So is your competitor. My automations check the lead, write back in your voice and book the call before either of you wakes up.</p>
     <button class="btn big" id="drop" type="button">Drop a lead in</button>
     <p class="count"><b id="booked">0</b> <span id="bookedt">calls booked while you watched</span></p>
   </div>
   <canvas id="mach" role="img" aria-label="A marble machine. Each marble is a lead that gets checked, answered and booked."></canvas>
 </section>
 
-<section class="pair">
-  <figure class="snap s-langkawi" data-in="boat" data-par="-30"><img src="img/langkawi.webp" width="750" height="1000" loading="lazy" alt="Neville on a boat in Langkawi"><figcaption>Langkawi. The follow-ups still went out.</figcaption></figure>
-  <figure class="snap s-dino" data-in="stomp" data-par="60"><img src="img/dino.webp" width="675" height="900" loading="lazy" alt="Neville taking a selfie under a roaring toy dinosaur"><figcaption>My to-do list, before I automated it.</figcaption></figure>
+<section class="away" id="away" data-dark>
+  <img src="img/langkawi.webp" width="1500" height="2398" loading="lazy" alt="Neville leaning back on a boat in Langkawi, looking up at the sky">
+  <h2>This is me not answering leads.</h2>
+  <div class="pings" id="pings" aria-label="Example: three alerts from one night">
+    <p><b>New lead</b><span>"Do you have anything this week?"</span><time>2:14am</time></p>
+    <p><b>Reply sent</b><span>"Yes. Thursday at 10 or 3?"</span><time>2:14am</time></p>
+    <p><b>Call booked</b><span>Thursday, 10:00</span><time>2:16am</time></p>
+  </div>
 </section>
 
 <section class="metro" id="system">
@@ -123,26 +124,28 @@
 <section class="story" id="film" data-dark data-clear>
   <div class="pin">
     <canvas id="globe" aria-hidden="true"></canvas>
-    <div class="sc s2" aria-hidden="true"><div class="cam"><img class="yg" src="img/young.webp" width="688" height="562" loading="lazy" alt=""><img class="ov" src="img/overlay.webp" width="350" height="358" loading="lazy" alt=""></div><div class="rank"><small>World rank</small><b id="rank">#8214</b></div></div>
-    <div class="sc s3" aria-hidden="true"><img src="img/night.webp" width="832" height="1300" loading="lazy" alt=""></div>
+    <div class="sc s2" aria-hidden="true"><video id="nv" muted loop playsinline preload="none" poster="img/rank1.webp" data-src="img/rank1.mp4"></video><b>NEVIILZ</b></div>
+    <div class="sc s3" aria-hidden="true"></div>
+    <canvas id="medal" aria-hidden="true"></canvas>
     <div class="sc s4" aria-hidden="true" id="street"></div>
-    <div class="sc s6" aria-hidden="true"><img src="img/kl.webp" width="1050" height="1400" loading="lazy" alt=""><b id="mil">$0</b></div>
+    <div class="sc s6" aria-hidden="true"><canvas id="bills"></canvas><b id="mil">$0</b></div>
     <ol class="cap" id="cap">
       <li><b>I was born on an island 27 km long.</b><span>Malta. I loved it, and I always wanted more than it could hold.</span></li>
-      <li><b>So I became Neviilz.</b><span>I streamed games for ROOT Gaming and kept climbing until I was rank 1 in the world.</span></li>
-      <li><b>Number one. And I was low.</b><span>I'd reached the top and I still wanted something more. That's when I found marketing.</span></li>
-      <li><b>Back to zero, back to Malta.</b><span>My first clients were local businesses on the island. New game, level one.</span></li>
+      <li><b>I went in rank 2. I came out rank 1 in the world.</b><span>I always wanted to win. Back then my favorite game was Hearthstone, so I won that. This clip is the real moment. <a href="https://www.youtube.com/watch?v=5LnggiDVpIY" target="_blank" rel="noopener">Watch the match</a></span></li>
+      <li><b>Number one. And I was low.</b><span>I had the thing I'd wanted for years and it didn't fill anything. I needed a bigger game. I found marketing.</span></li>
+      <li><b>Back to zero, back to Malta.</b><span>Nobody in business cared what I was ranked. My first clients were local shops on the island.</span></li>
       <li><b>Then I picked the hardest fight I could find.</b><span>American clients. The most competitive market in the world, and the most room to grow.</span></li>
-      <li><b>Now this goes into ads every month.</b><span>I run it for everyone from chiropractors to gold IRA companies.</span></li>
+      <li><b>Every dot is a $100 bill.</b><span>That's one month of the ads I run, for everyone from chiropractors to gold IRA companies.</span></li>
     </ol>
     <div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </section>
 
-<section class="ears">
-  <figure class="snap s-deer" data-in="peek" data-par="-50"><img src="img/deer.webp" width="750" height="1000" loading="lazy" alt="Neville giving a peace sign next to a deer in Nara"></figure>
-  <div><p class="big">I start by listening.</p><p>This one had a lot to say about snacks. Your customers have a lot to say too, and the best ad you'll ever run is usually something one of them already told you.</p></div>
-  <figure class="snap s-seoul" data-in="still" data-par="50"><img src="img/seoul.webp" width="750" height="1000" loading="lazy" alt="Neville in front of the palace gate in Seoul"></figure>
+<section class="truth" id="truth">
+  <h2>What I'll tell you on the first call</h2>
+  <div><p class="big">If your offer is weak, better words won't save it.</p><p>We fix the offer first. Then I write.</p></div>
+  <div><p class="big">If your ads already work, leave them alone.</p><p>I'll tell you to spend more and keep your hands off them.</p></div>
+  <div><p class="big">If I can't make you more than I cost, I'll say no.</p><p>You'll hear it on the call, before you've paid me a cent.</p></div>
 </section>
 
 <section class="hi" id="hi" data-dark>
@@ -151,7 +154,7 @@
   <i class="flap" aria-hidden="true"></i>
   <form class="card" id="form">
     <h2>What's not selling?</h2>
-    <p>Tap what you need. I'll turn it into an email you can send me in ten seconds.</p>
+    <p>Tell me what you sell. I'll tell you what I'd fix first.</p>
     <div class="chips" role="group" aria-label="What you need">
       <button type="button" aria-pressed="false">Ads</button><button type="button" aria-pressed="false">Copy</button><button type="button" aria-pressed="false">A page that sells</button><button type="button" aria-pressed="false">Automation</button><button type="button" aria-pressed="false">All of it</button>
     </div>
@@ -175,6 +178,6 @@
   </div>
 </section>
 </main>
-<script src="site.js?v=4" defer></script>
+<script src="site.js?v=5" defer></script>
 </body>
 </html>
