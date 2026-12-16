@@ -91,15 +91,37 @@ addEventListener('resize', function () { VW = innerWidth; VH = innerHeight; });
   if (RM) return;
   sn.forEach(function (el, i) {
     var par = +el.dataset.par || 0, sec = el.closest('section'), im = $('img', el), k = 0, seen = false;
+    var kind = el.dataset.in || 'wipe';
     new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { seen = true; o.disconnect(); } }, { threshold: .12 }).observe(el);
-    scene(sec, function () {
+    /* every photo arrives in its own way, so no two feel copied */
+    scene(sec, function (t) {
       if (seen) k = Math.min(1, k + DT * 1.1);
-      var r = sec.getBoundingClientRect(), c = clamp((r.top + r.height / 2 - VH / 2) / VH, -1.2, 1.2), e = out4(k), small = VW <= 820 ? .45 : 1;
-      el.style.transform = 'translate3d(0,' + c * par * small + 'px,0) rotate(' + (lean * (i % 2 ? 1 : -1)) + 'deg)';
-      im.style.clipPath = e < 1 ? 'inset(' + (i % 2 ? (1 - e) * 100 + '% 0 0 0' : '0 ' + (1 - e) * 100 + '% 0 0') + ' round 8px)' : '';
+      var r = sec.getBoundingClientRect(), c = clamp((r.top + r.height / 2 - VH / 2) / VH, -1.2, 1.2), e = out4(k), small = VW <= 820 ? .45 : 1, rot = 0, tf = '', cp = '';
+      if (kind === 'wipe') { rot = lean; cp = e < 1 ? 'inset(0 ' + (1 - e) * 100 + '% 0 0)' : ''; }
+      if (kind === 'jaw') cp = e < 1 ? 'inset(' + (1 - e) * 50 + '% 0)' : '';
+      if (kind === 'boat') { rot = Math.sin(t * .9) * 1.5; tf = 'translateY(' + Math.sin(t * 1.3) * 6 + 'px)'; }
+      if (kind === 'peek') { tf = 'translateX(' + (1 - e) * -115 + '%) rotate(' + (1 - e) * -14 + 'deg)'; }
+      if (kind === 'stomp') { var f = Math.min(1, k * 2.4), q = k > .42 ? Math.exp(-(k - .42) * 9) : 0; tf = 'translate(' + Math.sin(t * 70) * q * 7 + 'px,' + (-(1 - f * f) * 130 + Math.abs(Math.sin((k - .42) * 16)) * q * -4) + '%)'; }
+      el.style.transform = 'translate3d(0,' + c * par * small + 'px,0) rotate(' + rot + 'deg)';
+      im.style.transform = tf; im.style.clipPath = cp;
     });
   });
   (function sp() { var d = scrollY - py; py = scrollY; lean = lerp(lean, clamp(d * .06, -5, 5), .1); requestAnimationFrame(sp); })();
+})();
+
+/* ---------- one line that fills in as you read it ---------- */
+(function () {
+  var el = $('#fill'), w = el.textContent.split(' '); el.textContent = '';
+  w = w.map(function (x, i) { if (i) el.appendChild(document.createTextNode(' ')); var s = document.createElement('span'); s.textContent = x; el.appendChild(s); return s; });
+  scene(el, function () { if (RM) return; var r = el.getBoundingClientRect(), p = clamp((VH * .86 - r.top) / (VH * .5 + r.height * .5), 0, 1) * (w.length + 1); w.forEach(function (s, i) { s.style.opacity = lerp(.2, 1, clamp(p - i, 0, 1)); }); });
+})();
+
+/* ---------- the letter slides out of the envelope ---------- */
+(function () {
+  var env = $('#env'), open = function () { env.classList.add('open'); };
+  if (RM || !window.IntersectionObserver) return open(); env.classList.add('shut');
+  new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { open(); o.disconnect(); } }, { threshold: .3 }).observe(env);
+  env.addEventListener('focusin', open);
 })();
 
 /* ---------- marble machine: real falling, rolling, bumping ---------- */
@@ -390,7 +412,7 @@ function tone() {
   var dark = secs[i].hasAttribute('data-dark') || (i === 0 && progress(secs[0]) > .2);
   nav.classList.toggle('on-dark', dark);
   document.body.classList.toggle('hero-on', i === 0 || secs[i].id === 'sites' || secs[i].id === 'hi');
-  nav.style.setProperty('--bar', i ? getComputedStyle(secs[i]).backgroundColor : 'transparent');
+  nav.style.setProperty('--bar', i && !secs[i].hasAttribute('data-clear') ? getComputedStyle(secs[i]).backgroundColor : 'transparent');
 }
 addEventListener('scroll', tone, { passive: true }); tone();
 requestAnimationFrame(tick);

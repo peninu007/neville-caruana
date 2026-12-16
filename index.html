@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f0281e">
 <meta property="og:title" content="Neville Caruana. I write words that sell.">
 <meta property="og:description" content="$1 million a month in ads, plus the copy, pages and automation that turn clicks into customers.">
-<meta property="og:image" content="https://peninu007.github.io/neville-caruana/img/share.jpg?v=3">
+<meta property="og:image" content="https://peninu007.github.io/neville-caruana/img/share.jpg?v=4">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f0281e'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='8'/%3E%3Cpath d='M7 27h17l8 16 8-16h17L41 55H23z'/%3E%3C/g%3E%3C/svg%3E">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Geist:wght@400..600&display=swap">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
 <nav>
@@ -43,7 +43,7 @@
   <p class="r">$1 million a month is about 39 cents every second. At that speed a weak headline gets expensive fast, so I got very good at fixing them.</p>
 </section>
 
-<section class="wide" id="shib" data-dark>
+<section class="wide" id="shib" data-dark data-clear>
   <div class="pin"><div class="win"><img src="img/shibuya.webp" width="1428" height="1050" loading="lazy" alt="Neville crossing Shibuya in Tokyo in the evening, crowds and neon signs around him"></div>
   <p class="big">Everyone here is thinking about something else.<br><span>Your ad has about a second to change that.</span></p></div>
 </section>
@@ -86,9 +86,9 @@
 </section>
 
 <section class="sign-off" data-dark>
-  <figure class="snap s-osaka" data-par="40"><img src="img/osaka.webp" width="900" height="1200" loading="lazy" alt="Neville under the running man sign in Dotonbori, Osaka"></figure>
-  <p class="big">Nobody walks past that sign without looking up. I want your ad to be the running man.</p>
-  <figure class="snap s-lion" data-par="-70"><img src="img/lion.webp" width="750" height="1000" loading="lazy" alt="Neville standing in front of a giant stone lion mouth at a shrine in Osaka"><figcaption>Cold traffic, as seen in Osaka.</figcaption></figure>
+  <figure class="snap s-osaka" data-in="still" data-par="40"><img src="img/osaka.webp" width="900" height="1200" loading="lazy" alt="Neville under the running man sign in Dotonbori, Osaka"></figure>
+  <p class="big" id="fill">Nobody walks past that sign without looking up. I want your ad to be the running man.</p>
+  <figure class="snap s-lion" data-in="jaw" data-par="-70"><img src="img/lion.webp" width="750" height="1000" loading="lazy" alt="Neville standing in front of a giant stone lion mouth at a shrine in Osaka"><figcaption>Cold traffic, as seen in Osaka.</figcaption></figure>
 </section>
 
 <section class="tools" id="tools" data-dark>
@@ -102,8 +102,8 @@
 </section>
 
 <section class="pair">
-  <figure class="snap s-langkawi" data-par="-30"><img src="img/langkawi.webp" width="750" height="1000" loading="lazy" alt="Neville on a boat in Langkawi"><figcaption>Langkawi. The follow-ups still went out.</figcaption></figure>
-  <figure class="snap s-dino" data-par="60"><img src="img/dino.webp" width="675" height="900" loading="lazy" alt="Neville taking a selfie under a roaring toy dinosaur"><figcaption>My to-do list, before I automated it.</figcaption></figure>
+  <figure class="snap s-langkawi" data-in="boat" data-par="-30"><img src="img/langkawi.webp" width="750" height="1000" loading="lazy" alt="Neville on a boat in Langkawi"><figcaption>Langkawi. The follow-ups still went out.</figcaption></figure>
+  <figure class="snap s-dino" data-in="stomp" data-par="60"><img src="img/dino.webp" width="675" height="900" loading="lazy" alt="Neville taking a selfie under a roaring toy dinosaur"><figcaption>My to-do list, before I automated it.</figcaption></figure>
 </section>
 
 <section class="metro" id="system">
@@ -114,13 +114,13 @@
   </div>
 </section>
 
-<section class="cover" id="story" data-dark>
+<section class="cover" id="story" data-dark data-clear>
   <img src="img/kyoto.webp" width="750" height="1000" loading="lazy" alt="Neville on a bridge in Kyoto while it snows" id="kyo">
   <canvas id="snow" aria-hidden="true"></canvas>
   <h2>How a kid from Malta ended up here.</h2>
 </section>
 
-<section class="story" id="film" data-dark>
+<section class="story" id="film" data-dark data-clear>
   <div class="pin">
     <canvas id="globe" aria-hidden="true"></canvas>
     <div class="sc s2" aria-hidden="true"><div class="cam"><img class="yg" src="img/young.webp" width="688" height="562" loading="lazy" alt=""><img class="ov" src="img/overlay.webp" width="350" height="358" loading="lazy" alt=""></div><div class="rank"><small>World rank</small><b id="rank">#8214</b></div></div>
@@ -140,13 +140,15 @@
 </section>
 
 <section class="ears">
-  <figure class="snap s-deer" data-par="-50"><img src="img/deer.webp" width="750" height="1000" loading="lazy" alt="Neville giving a peace sign next to a deer in Nara"></figure>
+  <figure class="snap s-deer" data-in="peek" data-par="-50"><img src="img/deer.webp" width="750" height="1000" loading="lazy" alt="Neville giving a peace sign next to a deer in Nara"></figure>
   <div><p class="big">I start by listening.</p><p>This one had a lot to say about snacks. Your customers have a lot to say too, and the best ad you'll ever run is usually something one of them already told you.</p></div>
-  <figure class="snap s-seoul" data-par="50"><img src="img/seoul.webp" width="750" height="1000" loading="lazy" alt="Neville in front of the palace gate in Seoul"></figure>
+  <figure class="snap s-seoul" data-in="still" data-par="50"><img src="img/seoul.webp" width="750" height="1000" loading="lazy" alt="Neville in front of the palace gate in Seoul"></figure>
 </section>
 
 <section class="hi" id="hi" data-dark>
   <div class="him"><img src="img/neville.webp" loading="lazy" width="1056" height="1330" alt="Neville Caruana in a burgundy jacket, looking straight at you"></div>
+  <div class="env" id="env">
+  <i class="flap" aria-hidden="true"></i>
   <form class="card" id="form">
     <h2>What's not selling?</h2>
     <p>Tap what you need. I'll turn it into an email you can send me in ten seconds.</p>
@@ -164,9 +166,15 @@
       <a class="soc" href="" target="_blank" rel="noopener">Facebook</a>
     </div>
   </form>
+  <div class="pocket">
+    <svg class="stamp" viewBox="0 0 84 100" aria-hidden="true"><path d="M0 0h84v100H0z" fill="#fff" stroke="#d5d9dc" stroke-width="2" stroke-dasharray="5 4"/><path d="M8 8h68v84H8z" fill="#f0281e"/><g fill="#fff"><circle cx="42" cy="32" r="8"/><path d="M17 42h17l8 16 8-16h17L51 70H33z"/></g></svg>
+    <svg class="mark" viewBox="0 0 150 90" aria-hidden="true"><g fill="none" stroke="#0c0e12" stroke-width="3"><circle cx="42" cy="45" r="36"/><circle cx="42" cy="45" r="25"/><path d="M82 26q16-9 32 0t32 0M84 40q15-9 31 0t31 0M84 54q15-9 31 0t31 0M82 68q16-9 32 0t32 0"/></g><text x="42" y="50" text-anchor="middle" font-family="Anybody" font-weight="800" font-size="14" fill="#0c0e12">MALTA</text></svg>
+    <p>To: Neville Caruana<br>Re: the thing that isn't selling</p>
   <div class="end"><span>&copy; <span id="yr">2026</span> Neville Caruana</span><a href="#top">Back to the top</a></div>
+    </div>
+  </div>
 </section>
 </main>
-<script src="site.js?v=3" defer></script>
+<script src="site.js?v=4" defer></script>
 </body>
 </html>
