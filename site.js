@@ -262,10 +262,66 @@ $$('canvas[data-liquid]').forEach(function (cv) {
   });
 })();
 
-/* ---------- alerts landing while he's on the boat ---------- */
+/* ---------- boat: one day on the water while the leads get answered ---------- */
 (function () {
-  var el = $('#pings'); if (RM) return; $$('p', el).forEach(function (p, i) { p.style.setProperty('--n', i + .4); }); el.classList.add('wait');
-  new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { el.classList.add('run'); requestAnimationFrame(function () { el.classList.remove('wait'); }); o.disconnect(); } }, { threshold: .4 }).observe(el);
+  var sec = $('#away'), pin = $('.pin', sec), cv = $('#sea'), fig = $('#boat'), tint = $('i', fig), w1 = $('#o1'), w2 = $('#o2'), day = $('#day');
+  var clk = $('#clk'), ap = $('#ap'), th = $$('.th', sec), slots = $$('#cal li'), end = $('#dayend'), sub = $('#daysub'), AT = [.07, .36, .65], s = 0, last = -1;
+  var gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }), U = {}, pr;
+  if (gl) {
+    var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT), P = hp && hp.precision ? 'highp' : 'mediump';
+    var fs = 'precision ' + P + ' float;uniform vec2 r;uniform float t,q,hz;' +
+      'float H(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.35);return fract(p.x*p.y);}' +
+      'float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+1.),f.x),f.y);}' +
+      'vec3 M(vec3 a,vec3 b,vec3 c,float u,float v){return mix(mix(a,b,u),c,v);}' +
+      'void main(){vec2 uv=gl_FragCoord.xy/r;float y=uv.y,h=1.-hz,ar=r.x/r.y,x=uv.x*ar;' +
+      'float u=smoothstep(.38,.68,q),v=smoothstep(.74,.98,q);' +
+      'vec3 top=M(vec3(.10,.36,.40),vec3(.20,.13,.33),vec3(.015,.03,.085),u,v),hor=M(vec3(.74,.87,.80),vec3(1.,.55,.27),vec3(.09,.16,.29),u,v);' +
+      'vec3 sun=mix(vec3(1.,.96,.84),vec3(1.,.50,.20),u);vec2 S=vec2(mix(.93,.66,q)*ar,h+.46*(1.-pow(clamp(q/.8,0.,1.3),2.2)));' +
+      'vec3 c;if(y>h){float k=(y-h)/(1.-h);c=mix(hor,top,pow(k,.5));' +
+      'float cl=N(vec2(x*1.6+t*.012,y*7.))*.6+N(vec2(x*4.+t*.02,y*18.))*.4;c=mix(c,mix(hor,vec3(1),.25*(1.-u)),smoothstep(.5,.85,cl)*.42*(1.-v*.75)*(1.-k*.5));' +
+      'float d=distance(vec2(x,y),S);c+=sun*(exp(-d*5.)*.42+smoothstep(.052,.047,d)*.9)*(1.-v);' +
+      'vec2 gp=vec2(x,y)*26.,g=floor(gp);float st=fract(sin(dot(g,vec2(12.99,78.23)))*4375.85),s2=fract(st*57.3),s3=fract(st*331.7);float sd=distance(fract(gp),vec2(.15+.7*s2,.15+.7*s3));c+=step(.62,st)*smoothstep(.07,.02,sd)*v*smoothstep(.1,.5,k)*(.3+.7*s3)*(.7+.3*sin(t*1.7+st*90.));' +
+      'for(int i=0;i<2;i++){float f=float(i),X=x*(2.1+f*1.3)+f*7.3+q*(.25+f*.25);float a=N(vec2(X,f*3.))*.8+N(vec2(X*5.,9.))*.2;float m=h+(.20-.07*f)*smoothstep(.46,.72,a)*(.75+.25*N(vec2(X*11.,2.)));' +
+      'vec3 ic=mix(M(vec3(.20,.38,.30),vec3(.26,.14,.22),vec3(.02,.05,.08),u,v)*(.8+.4*N(vec2(x*40.,y*40.))),hor,.42-.3*f);c=mix(c,ic,smoothstep(m+.004,m,y));}' +
+      '}else{float d=h-y,z=.16/(d+.02);vec3 deep=M(vec3(.07,.33,.32),vec3(.13,.12,.23),vec3(.01,.035,.07),u,v);c=mix(mix(hor,deep,.35),deep,smoothstep(0.,.5,d/h));' +
+      'float n=N(vec2((x-ar*.5)*z*5.+t*.2,z*11.+t*.9))*.6+N(vec2((x-ar*.5)*z*12.-t*.35,z*26.+t*1.4))*.4;float am=smoothstep(0.,.06,d);c+=(n-.5)*am*.26*mix(hor,vec3(.6),.3);' +
+      'float gx=(x-S.x)/(.045+d*.42);c+=sun*exp(-gx*gx)*smoothstep(.5,.78,n)*(.95-.35*d/h)*(1.-v);c+=vec3(.35,.45,.6)*exp(-gx*gx*2.)*smoothstep(.58,.8,n)*.5*v;' +
+      'c+=hor*.18*smoothstep(.012,0.,d);}gl_FragColor=vec4(c,1.);}';
+    var sh = function (k, src) { var o = gl.createShader(k); gl.shaderSource(o, src); gl.compileShader(o); gl.attachShader(pr, o); };
+    pr = gl.createProgram(); gl.bindAttribLocation(pr, 0, 'p'); sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'); sh(gl.FRAGMENT_SHADER, fs); gl.linkProgram(pr);
+    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+      gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); ['r', 't', 'q', 'hz'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    } else gl = null;
+  }
+  if (!gl) cv.style.display = 'none';
+  if (RM) sec.classList.add('still');
+  function draw(t) {
+    var p = RM ? .97 : progress(sec); if (RM) t = 1;
+    s = s ? lerp(s, p, ez(.16)) : p; p = s;
+    var W = pin.clientWidth, H = pin.clientHeight, small = W < 820, o = io3(seg(p, .015, .15)), q = seg(p, .13, .95);
+    var fw = fig.offsetWidth, fh = fig.offsetHeight, fx = fig.offsetLeft, fy = fig.offsetTop, k0 = small ? H * .56 / fh : .74;
+    var bob = RM ? 0 : 1, cx = (W / 2 - fx - fw / 2) * (1 - o), cy = ((small ? H * .53 : H * .52) - fy - fh / 2) * (1 - o);
+    fig.style.transform = 'translate3d(' + cx + 'px,' + (cy + Math.sin(t * 1.15) * 5 * bob) + 'px,0) rotate(' + Math.sin(t * .8) * .9 * bob + 'deg) scale(' + lerp(k0, 1, o) + ')';
+    var off = o * (small ? H * .6 : W * .62);
+    w1.style.transform = small ? 'translate3d(0,' + -off + 'px,0)' : 'translate3d(' + -off + 'px,0,0)'; w2.style.transform = small ? 'translate3d(0,' + off + 'px,0)' : 'translate3d(' + off + 'px,0,0)';
+    var dn = out4(seg(p, .12, .19)); day.style.opacity = dn; day.style.transform = 'translate3d(0,' + (1 - dn) * 50 + 'px,0)';
+    tint.style.background = q < .78 ? 'rgba(255,132,60,' + seg(q, .42, .7) * .34 + ')' : 'rgb(' + [lerp(255, 46, seg(q, .78, .97)), lerp(176, 62, seg(q, .78, .97)), lerp(130, 108, seg(q, .78, .97))].map(Math.round).join() + ')';
+    tint.style.opacity = q < .78 ? 1 : lerp(.34, .62, seg(q, .78, .97));
+    var m = Math.round((540 + q * 720) / 3) * 3;
+    if (m !== last) { last = m; var hh = Math.floor(m / 60); clk.textContent = ((hh + 11) % 12 + 1) + ':' + ('0' + m % 60).slice(-2); ap.textContent = hh < 12 ? 'am' : 'pm'; }
+    for (var i = 0; i < 3; i++) {
+      var d = q - AT[i], on = d > 0 && (i === 2 || q < AT[i + 1]);
+      th[i].className = 'th' + (d > 0 ? ' a' : '') + (d > .05 ? ' b' : '') + (d > .1 ? ' c' : '') + (d > 0 && !on ? ' gone' : '');
+      slots[i].classList.toggle('on', d > .16);
+    }
+    var fin = q > .89; end.classList.toggle('on', fin); sub.classList.toggle('off', fin);
+    if (!gl) return;
+    var dp = Math.min(1, (small ? 700 : 1150) / W) , w = Math.round(W * dp), h = Math.round(H * dp);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+    gl.uniform2f(U.r, w, h); gl.uniform1f(U.t, t); gl.uniform1f(U.q, q); gl.uniform1f(U.hz, small ? lerp(.5, (fy + fh * .455) / H, o) : (fy + fh * .455) / H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  scene(sec, draw);
 })();
 
 /* ---------- each business has a picture that gets fixed with the ad ---------- */

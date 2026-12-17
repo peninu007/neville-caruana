@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#dfe5e9">
 <meta property="og:title" content="Neville Caruana. I write words that sell.">
 <meta property="og:description" content="Up to $1 million a month in Meta ads, plus the copy, pages and automation that turn clicks into customers.">
-<meta property="og:image" content="https://peninu007.github.io/neville-caruana/img/share.jpg?v=7">
+<meta property="og:image" content="https://peninu007.github.io/neville-caruana/img/share.jpg?v=8">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f0281e'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='17' r='8'/%3E%3Cpath d='M7 27h17l8 16 8-16h17L41 55H23z'/%3E%3C/g%3E%3C/svg%3E">
@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Geist:wght@400..600&display=swap">
-<link rel="stylesheet" href="site.css?v=7">
+<link rel="stylesheet" href="site.css?v=8">
 </head>
 <body>
 <nav>
@@ -127,13 +127,17 @@
 </section>
 
 <section class="away" id="away" data-dark>
-  <img class="all" src="img/langkawi.webp" width="1240" height="2202" loading="lazy" alt="Neville on a boat in Langkawi, looking up at the sky">
-  <h2>This could be you, while every lead gets an answer.</h2>
-  <p class="sub">You spend the day on a boat. Your leads still get a reply in your voice and a time to talk.</p>
-  <div class="pings" id="pings" aria-label="Example: three alerts from one afternoon">
-    <p><b>New lead</b><span>"Do you have anything this week?"</span><time>2:14pm</time></p>
-    <p><b>Reply sent</b><span>"Yes. Thursday at 10 or 3?"</span><time>2:14pm</time></p>
-    <p><b>Call booked</b><span>Thursday, 10:00. It's in your calendar.</span><time>2:16pm</time></p>
+  <div class="pin">
+    <canvas id="sea" aria-hidden="true"></canvas>
+    <h2 class="vh">This could be you, while every lead gets an answer.</h2>
+    <b class="opn" id="o1" aria-hidden="true">This could</b><b class="opn" id="o2" aria-hidden="true">be you.</b>
+    <figure id="boat"><img src="img/langkawi.webp" width="1240" height="2202" loading="lazy" alt="Neville on a boat in Langkawi, looking up at the sky"><i></i></figure>
+    <div class="day" id="day">
+      <p class="clock" aria-hidden="true"><span id="clk">9:00</span><small id="ap">am</small></p>
+      <p class="sub"><span id="daysub">You spend the day on a boat. Every lead still gets a reply in your voice and a time to talk.</span><strong id="dayend">Three calls booked. You never touched your phone.</strong></p>
+      <div class="chat" aria-label="Example messages from one day"><div class="th"><p class="in">Do you have anything this week?</p><p class="out"><em aria-hidden="true"><i></i><i></i><i></i></em><span>Yes. Thursday at 10 or 3?</span></p></div><div class="th"><p class="in">I work until 6. Is that a problem?</p><p class="out"><em aria-hidden="true"><i></i><i></i><i></i></em><span>Not at all. Friday at 6:30?</span></p></div><div class="th"><p class="in">Are you open on Saturday?</p><p class="out"><em aria-hidden="true"><i></i><i></i><i></i></em><span>We are. 9 or 11?</span></p></div></div>
+      <div class="cal"><p>Your calendar</p><ol id="cal"><li><b>Thu</b><span>10:00</span></li><li><b>Fri</b><span>6:30</span></li><li><b>Sat</b><span>9:00</span></li></ol></div>
+    </div>
   </div>
 </section>
 
@@ -153,7 +157,7 @@
 </section>
 
 <section class="hi" id="hi" data-dark>
-  <div class="him"><img src="img/tokyo-full.webp" loading="lazy" width="1300" height="1733" alt="Neville Caruana on a rooftop above Tokyo"></div>
+  <div class="him"><img src="img/open-arms.webp" loading="lazy" width="1400" height="1867" alt="Neville Caruana with his arms wide open, looking up at the sky"></div>
   <div class="env" id="env">
   <i class="flap" aria-hidden="true"></i>
   <form class="card" id="form">
@@ -182,6 +186,6 @@
   </div>
 </section>
 </main>
-<script src="site.js?v=7" defer></script>
+<script src="site.js?v=8" defer></script>
 </body>
 </html>
