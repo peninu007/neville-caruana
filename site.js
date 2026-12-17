@@ -97,7 +97,7 @@ $$('canvas[data-liquid]').forEach(function (cv) {
     gx = lerp(gx, tx, ez(.07)); gy = lerp(gy, ty, ez(.07));
     mx = lerp(mx, (tx / W - .5), ez(.06)); my = lerp(my, (ty / H - .5), ez(.06));
     if (a < 1) {
-      var pad = small ? 14 : 30, top = small ? 66 : 74, bot = small ? H * .33 : 46, gap = small ? 5 : 9, full = H - top - bot - gap;
+      var pad = small ? 14 : 30, top = small ? 66 : 74, bot = small ? H * .2 : 46, gap = small ? 5 : 9, full = H - top - bot - gap;
       var split = clamp(.5 + (.42 - gy / H) * .42, .3, .7), hs = [full * split, full * (1 - split)], y = top;
       [cb, cf].forEach(function (c) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, B.width, B.height); c.font = font; });
       cb.fillStyle = '#f0281e'; cf.strokeStyle = '#fff';
@@ -473,7 +473,7 @@ $$('canvas[data-liquid]').forEach(function (cv) {
     mil.textContent = '$' + (n * 100).toLocaleString('en-US');
   }
   scene(sec, function (t) {
-    var p = progress(sec); s = RM ? p : lerp(s, p, ez(.13)); var f = s * 8.5, WT = [1, 1.7, 1, 2.8, 1, 1]; for (var z = 0; z < 5 && f > WT[z]; z++) f -= WT[z]; f = Math.min(N - .001, z + f / WT[z]);
+    var p = progress(sec); s = RM ? p : lerp(s, p, ez(.13)); var f = s * 7.9, WT = [1, 1.1, 1, 2.8, 1, 1]; for (var z = 0; z < 5 && f > WT[z]; z++) f -= WT[z]; f = Math.min(N - .001, z + f / WT[z]);
     cap.forEach(function (el, i) { var a = i ? seg(f, i + .02, i + .2) : 1, b = i < N - 1 ? 1 - seg(f, i + .86, i + 1) : 1, o = a * b; el.style.opacity = o; el.style.visibility = o > .01 ? 'visible' : 'hidden'; el.style.transform = RM ? '' : 'translateY(' + ((1 - out4(a)) * 60 - (1 - b) * 50) + 'px)'; });
     bars.forEach(function (el, i) { el.style.setProperty('--f', seg(f, i, i + 1) * 100 + '%'); });
     for (var k in S) { k = +k; var o = seg(f, k - .04, k + .16) * (k < N - 1 ? 1 - seg(f, k + .9, k + 1.04) : 1); S[k].style.opacity = o; S[k].style.visibility = o > .005 ? 'visible' : 'hidden'; }
@@ -482,8 +482,8 @@ $$('canvas[data-liquid]').forEach(function (cv) {
     if (on && !vid.src) vid.src = vid.dataset.src;
     if (on && vid.paused && !RM) { vid.currentTime = 0; var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {}); } else if (!on && !vid.paused) vid.pause();
     if (on) nvB.style.transform = 'translateX(' + (1 - out4(seg(f, .95, 1.4))) * -110 + '%)';
-clips.forEach(function (e, i) { var u = out4(seg(f, 1.6 + i * .05, 1.74 + i * .05)); e.style.opacity = u; e.style.transform = RM ? '' : 'translateY(' + (1 - u) * 34 + 'px)'; }); vid.style.opacity = 1 - .72 * seg(f, 1.56, 1.7);
-    var mo = f > .95 && f < 2.08; md.style.visibility = mo ? 'visible' : 'hidden'; if (mo) medal(f, t);
+clips.forEach(function (e, i) { var u = out4(seg(f, 1.34 + i * .08, 1.54 + i * .08)); e.style.opacity = u; e.style.transform = RM ? '' : 'translateY(' + (1 - u) * 34 + 'px)'; }); vid.style.opacity = 1;
+    var mo = false; md.style.visibility = mo ? 'visible' : 'hidden'; if (mo) medal(f, t);
     if (f > 2.9 && f < 4.1) knock(f, t);
     if (f > 4.9) money(f, t);
   });
@@ -619,61 +619,137 @@ clips.forEach(function (e, i) { var u = out4(seg(f, 1.6 + i * .05, 1.74 + i * .0
   });
 })();
 
-/* ---------- the full system as a metro loop ---------- */
+/* ---------- full-stack: six layers, one person climbing them ---------- */
 (function () {
-  var sec = $('#system'), svg = $('#map'), NS = 'http://www.w3.org/2000/svg', s = 0, shown = -1, h2 = $('h2', sec);
-  var st = [
-    { x: 300, y: 800, n: 'Search', d: 'Someone types a question into Google.', lx: 60, a: 'start' },
-    { x: 900, y: 200, n: 'Site', d: 'My page comes up and answers it.', ly: 100, a: 'middle' },
-    { x: 1480, y: 380, n: 'Words', d: 'The copy makes the next step feel easy.', lx: 60, a: 'start' },
-    { x: 2100, y: 720, n: 'Email', d: 'Automation sends the right follow-up at the right time.', lx: -60, a: 'end' },
-    { x: 1400, y: 1200, n: 'Sale', d: 'They buy, because it all made sense.', ly: -70, a: 'middle' },
-    { x: 620, y: 1100, n: 'Return', d: 'They come back, and the loop runs again.', ly: -70, a: 'middle' }
-  ];
-  function route(pts, close) {
-    var d = '', n = pts.length, i, r = 70;
-    for (i = 0; i < n; i++) {
-      var c = pts[i], a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
-      if (!close && (i === 0 || i === n - 1)) { d += (i ? 'L' : 'M') + c; continue; }
-      var la = Math.hypot(a[0] - c[0], a[1] - c[1]), lb = Math.hypot(b[0] - c[0], b[1] - c[1]);
-      var p1 = [c[0] + (a[0] - c[0]) * r / la, c[1] + (a[1] - c[1]) * r / la], p2 = [c[0] + (b[0] - c[0]) * r / lb, c[1] + (b[1] - c[1]) * r / lb];
-      d += (d ? 'L' : 'M') + p1 + 'Q' + c + ' ' + p2;
-    }
-    return d + (close ? 'Z' : '');
+  var sec = $('#full'), iso = $('#iso'), pl = $$('.lay', iso), cap = $$('#fcap li'), B = $('#fback'), F = $('#ffront'), cb = B.getContext('2d'), cf = F.getContext('2d'), s = 0, N = 6;
+  var names = ['', 'A stranger', 'Curious', 'Asking questions', 'Your client', 'Your client'], bits = [], PW = 420, PH = 300, rad = Math.PI / 180;
+  for (var i = 0; i < 34; i++) bits.push([i / 34, Math.random() * .5 + .8, Math.random()]);
+  function fit(el, c) { var r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(VW * r), h = Math.round(VH * r); if (el.width !== w || el.height !== h) { el.width = w; el.height = h; } c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, VW, VH); }
+  function man(c, x, y, r, hot) {
+    c.fillStyle = 'rgb(' + [lerp(134, 240, hot), lerp(150, 40, hot), lerp(162, 30, hot)].map(Math.round).join() + ')';
+    c.beginPath(); c.arc(x, y - r * 1.75, r * .62, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(x - r * .95, y); c.quadraticCurveTo(x - r * .95, y - r * 1.12, x, y - r * 1.12); c.quadraticCurveTo(x + r * .95, y - r * 1.12, x + r * .95, y); c.closePath(); c.fill();
   }
-  function mk(t, o, par) { var e = document.createElementNS(NS, t); for (var k in o) e.setAttribute(k, o[k]); (par || g).appendChild(e); return e; }
-  var g = document.createElementNS(NS, 'g'); svg.appendChild(g);
-  [['#a9b8c2', [[-900, 420], [700, 420], [1250, 970], [3200, 970]]], ['#7d93a3', [[1150, -900], [1150, 500], [700, 950], [700, 2400]]], ['#b7c3cb', [[-900, 1450], [1500, 1450], [1900, 1050], [1900, -900]]], ['#93a6b3', [[2400, -900], [2400, 300], [1700, 1000], [1700, 2400]]], ['#a3b3bd', [[-900, -60], [1750, -60], [2500, 690], [3400, 690]]]]
-    .forEach(function (l) { mk('path', { d: route(l[1]), fill: 'none', stroke: l[0], 'stroke-width': 15, opacity: .6 }); });
-  var loop = route([[300, 1100], [300, 500], [600, 200], [1300, 200], [1600, 500], [2100, 500], [2100, 900], [1800, 1200], [1000, 1200], [900, 1100]], true);
-  mk('path', { d: loop, fill: 'none', stroke: '#fff', 'stroke-width': 34 });
-  var main = mk('path', { d: loop, fill: 'none', stroke: '#f0281e', 'stroke-width': 24, 'stroke-linecap': 'round' }), L = main.getTotalLength();
-  main.setAttribute('stroke-dasharray', L + ' ' + L);
-  var pts = []; for (var i = 0; i <= 600; i++) { var q = main.getPointAtLength(L * i / 600); pts.push(q); }
-  st.forEach(function (o, k) {
-    var best = 1e9; pts.forEach(function (p, j) { var d = Math.hypot(p.x - o.x, p.y - o.y); if (d < best) { best = d; o.f = j / 600; o.x2 = p.x; o.y2 = p.y; } });
-    o.c = mk('circle', { cx: o.x2, cy: o.y2, r: 30, fill: '#fff', stroke: '#0c0e12', 'stroke-width': 11 });
-    var tx = mk('text', { x: o.x2 + (o.lx || 0), y: o.y2 + (o.ly || 20), 'text-anchor': o.a, 'font-family': 'Anybody, sans-serif', 'font-weight': 850, 'font-size': 62, fill: '#0c0e12' }); tx.textContent = o.n;
-  });
-  var train = mk('g', {}); [-1, 0, 1].forEach(function (k) { mk('rect', { x: k * 62 - 29, y: -22, width: 58, height: 44, rx: 9, fill: '#0c0e12' }, train); mk('rect', { x: k * 62 - 19, y: -12, width: 38, height: 13, rx: 3, fill: '#dfe5e9' }, train); });
-  scene(sec, function () {
-    var p = RM ? 1 : progress(sec); s = RM ? 1 : lerp(s, p, ez(.1));
-    var W = svg.clientWidth, H = svg.clientHeight, f = seg(s, 0, .8), z = io3(seg(s, .78, .96));
-    var pt = main.getPointAtLength(L * f), pa = main.getPointAtLength(L * Math.max(0, f - .004)), pb = main.getPointAtLength(L * Math.min(1, f + .004));
-    var near = W > 820 ? clamp(H / 700, .8, 1.5) : .62, big = W > 820, free = big ? W - 500 : W, far = big ? Math.min(free / 2150, (H - 130) / 1250) : Math.min(W / 2250, H / 1500);
-    var sc = lerp(near, far, z), cx = lerp(pt.x, 1200, z), cy = lerp(pt.y, 700, z), ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
-    g.setAttribute('transform', 'translate(' + lerp(W * .5, free * .5 + (big ? 20 : 0), z) + ' ' + H * (big ? .52 : lerp(.46, .4, z)) + ') scale(' + sc + ') rotate(' + (1 - z) * -9 + ') translate(' + -cx + ' ' + -cy + ')');
-    main.setAttribute('stroke-dashoffset', L * (1 - f));
-    train.setAttribute('transform', 'translate(' + pt.x + ' ' + pt.y + ') rotate(' + ang + ')');
-    var on = 0; st.forEach(function (o, k) { var hit = f >= o.f - .03; if (hit) on = k; o.c.setAttribute('fill', f >= o.f ? '#f0281e' : '#fff'); });
-    h2.style.opacity = 1 - seg(s, .1, .2);
-    var id = z > .5 ? 9 : on;
-    if (id !== shown) {
-      shown = id; var o = st[on];
-      $('#sc').textContent = id === 9 ? 'NC' : '0' + (on + 1); $('#sn').textContent = id === 9 ? 'The whole system' : o.n;
-      $('#sd').textContent = id === 9 ? 'Every part feeds the next one. That is what full stack means to me.' : o.d;
-      $('#sx').textContent = id === 9 ? 'Next: round again' : 'Next: ' + st[(on + 1) % st.length].n;
+  scene(sec, function (t) {
+    var p = progress(sec); s = RM ? p : lerp(s, p, ez(.12));
+    var f = s * 8.4, wide = VW > 820, end = io3(seg(f, 7, 7.7)), open = io3(seg(f, .55, 1.1)), on = clamp(Math.floor(f) - 1, -1, N);
+    var gap = lerp(lerp(30, 150, open), 104, end), a = lerp(lerp(60, 54, open), 60, end) * rad, b = (lerp(-34, -46, s) + (RM ? 0 : Math.sin(t * .5) * 2)) * rad;
+    var far = Math.min((wide ? VH - 90 : VH * .56) / (gap * 5 * Math.sin(a) + 290), (wide ? VW * .5 : VW * .94) / 540), near = Math.min(wide ? VH / 560 : VH / 900, (wide ? VW * .5 : VW * .9) / 540);
+    var mid = open * (1 - end), sc = lerp(far, near, mid), step = f < 1 ? 0 : f >= 7 ? 5 : clamp(Math.floor(f) - 2 + io3(seg(f % 1, 0, .34)), 0, 5), cam = lerp(gap * 2.5, gap * step, mid);
+    var cx = wide ? VW * .7 : VW * .5, cy = VH * (wide ? lerp(.52, .58, mid) : lerp(.36, .4, mid)) + sc * cam * Math.sin(a);
+    iso.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0) scale(' + sc + ') rotateX(' + a / rad + 'deg) rotateZ(' + b / rad + 'deg)';
+    function pr(x, y, z) { return [cx + sc * (x * Math.cos(b) - y * Math.sin(b)), cy + sc * ((x * Math.sin(b) + y * Math.cos(b)) * Math.cos(a) - z * Math.sin(a))]; }
+    pl.forEach(function (e, i) {
+      var arrive = i ? io3(seg(f, i + .98, i + 1.3)) : 1, up = (1 - arrive) * mid;
+      e.style.transform = 'translateZ(' + (i * gap + up * 560) + 'px) rotateZ(' + up * 24 + 'deg)'; e.style.opacity = 1 - seg(up, .4, .9); e.style.visibility = up < .9 ? 'visible' : 'hidden';
+      e.classList.toggle('on', f < 1 || f >= 7 || i <= on);
+    });
+    cap.forEach(function (e, i) {
+      var A = i ? seg(f, i + .06, i + .26) : 1, Z = i === 0 ? 1 - seg(f, .7, .95) : i < 7 ? 1 - seg(f, i + .86, i + 1) : 1, o = A * Z;
+      e.style.opacity = o; e.style.visibility = o > .01 ? 'visible' : 'hidden'; e.style.transform = RM ? '' : 'translateY(' + ((1 - out4(A)) * 54 - (1 - Z) * 40) + 'px)';
+    });
+    fit(B, cb); fit(F, cf);
+    /* the person hops up one layer at a time */
+    if (f > 2 && f < 7.25) {
+      var q = clamp(Math.floor(f) - 1, 1, 5), h = f < 7 ? io3(seg(f % 1, .12, .46)) : 1, jump = Math.sin(h * Math.PI), first = q === 1, R = 17 * sc;
+      var xx = PW / 2 - 34 + (first ? (1 - h) * 300 : 0), yy = -PH / 2 + 44, P = pr(xx + (first ? 0 : jump * 70), yy - jump * 20, (first ? gap : (q - 1 + h) * gap) + 4 + jump * 110);
+      cf.globalAlpha = (1 - seg(f, 7, 7.25)) * (first ? seg(h, 0, .3) : 1);
+      man(cf, P[0], P[1], R, q > 3 ? 1 : (q - 1) / 4);
+      var n = names[h > .5 || first ? q : q - 1]; cf.font = '600 ' + (wide ? 18 : 15) + 'px Geist,sans-serif';
+      var w = cf.measureText(n).width, lx = clamp(P[0] - w / 2 - 11, 10, VW - w - 32), ly = P[1] - R * 2.5 - 24;
+      cf.fillStyle = '#0c0e12'; cf.fillRect(lx, ly - 17, w + 22, 34); cf.fillStyle = '#fff'; cf.textBaseline = 'middle'; cf.textAlign = 'left'; cf.fillText(n, lx + 11, ly + 1); cf.globalAlpha = 1;
     }
+    /* the whole machine running */
+    if (end > .02) bits.forEach(function (o) {
+      var u = RM ? o[0] : (o[0] + t * .075) % 1, an = u * Math.PI * 4.4 + o[2] * .5, r = 300 * o[1] + 20, x = Math.cos(an) * r, y = Math.sin(an) * r * .86, P = pr(x, y, lerp(-110, gap * 5 + 130, u));
+      var front = x * Math.sin(b) + y * Math.cos(b) > 0, c = front ? cf : cb;
+      c.globalAlpha = end * Math.min(1, u * 8, (1 - u) * 8); man(c, P[0], P[1], 11 * sc * (front ? 1.1 : .85), u); c.globalAlpha = 1;
+    });
+  });
+})();
+
+/* ---------- first call: three sentences that act themselves out ---------- */
+(function () {
+  var sec = $('#truth'), P = $$('.say3', sec), h2 = $('h2', sec), s = 0, INK = '#0c0e12', RED = '#f0281e', GREEN = '#17874a';
+  P.forEach(function (p) {
+    var b = $('.big', p); b.innerHTML = b.textContent.split(' ').map(function (x) { return '<span>' + x + '</span>'; }).join(' ');
+    p.w = $$('span', b); p.b = b; p.cv = $('canvas', p); p.c = p.cv.getContext('2d'); p.o = $('.then', p);
+  });
+  function fit(p) { var r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(VW * r), h = Math.round(VH * r); if (p.cv.width !== w || p.cv.height !== h) { p.cv.width = w; p.cv.height = h; } p.c.setTransform(r, 0, 0, r, 0, 0); p.c.clearRect(0, 0, VW, VH); return p.c; }
+  function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+  function land(u, k) { return u < .6 ? (u / .6) * (u / .6) : 1 - Math.sin((u - .6) / .4 * Math.PI) * k; }
+  function area() { return VW > 820 ? { x: VW * .58, y: VH * .13, w: VW * .36, h: VH * .7 } : { x: VW * .08, y: VH * .42, w: VW * .84, h: VH * .36 }; }
+  function font(c, big) { c.font = '600 ' + (VW > 820 ? big : 15) + 'px Geist,sans-serif'; }
+  var lean = [13, -9, 22, -16, 8, -24, 11, -7, 17, -12];
+  var art = [
+    /* the plank under the sentence snaps, then a better post goes in */
+    function (p, c, g) {
+      var x = p.b.offsetLeft, w = p.b.offsetWidth, y = p.b.offsetTop + p.b.offsetHeight + 12, fl = VH * .84, hh = fl - y, th = VW > 820 ? 16 : 12, px = x + w * .88;
+      var fix = io3(seg(g, .56, .8)), tilt = out4(seg(g, .2, .34)) * (1 - fix), fall = out4(seg(g, .2, .36)), shake = g > .1 && g < .2 && !RM ? Math.sin(g * 900) * 2 : 0;
+      c.fillStyle = INK; c.fillRect(0, fl, VW, 3); c.fillRect(x + w * .08, y, th * 1.3, hh);
+      if (fix < 1) {
+        c.globalAlpha = 1 - seg(g, .5, .62); c.strokeStyle = '#8b97a0'; c.lineWidth = 6; c.lineCap = 'round';
+        if (g < .2) { c.beginPath(); c.moveTo(px + shake, y); c.lineTo(px - shake * 2, y + hh * .5); c.lineTo(px, fl); c.stroke(); }
+        else { c.beginPath(); c.moveTo(px, fl); c.lineTo(px + 8, fl - hh * .42); c.lineTo(px + 14, fl - hh * .38); c.stroke(); c.save(); c.translate(px + 40 * fall, lerp(y + hh * .4, fl - 5, fall)); c.rotate(fall * 1.5); c.beginPath(); c.moveTo(0, -hh * .22); c.lineTo(0, hh * .22); c.stroke(); c.restore(); }
+        c.globalAlpha = 1;
+      }
+      if (fix > 0) { c.fillStyle = RED; c.fillRect(px - th * 1.6, fl - hh * fix, th * 4.2, hh * fix); }
+      c.save(); c.translate(x + w * .08, y); c.rotate(tilt * .2 + shake * .002); c.fillStyle = INK; c.fillRect(-w * .08, 0, w, th); c.restore();
+      font(c, 19); c.fillStyle = INK; c.textAlign = VW > 820 ? 'left' : 'right'; var tx = VW > 820 ? px + th * 4 : px - th * 2.4, ty = lerp(y, fl, .55);
+      if (g < .2) c.fillText('Weak offer', tx, ty); else if (fix > .6) c.fillText('Strong offer', tx, ty);
+      p.w.forEach(function (e, i) {
+        var st = .22 + (p.w.length - 1 - i) * .012, u = seg(g, st, st + .17), back = 1 - io3(seg(g, .62 + i * .012, .8 + i * .012)), k = u * back;
+        var drop = fl - (p.b.offsetTop + e.offsetTop + e.offsetHeight) - 14 - (VW > 820 ? [0, 1, 0, 1.2, .1][i % 5] * .8 : i % 3 * 1.25) * e.offsetHeight, tw = lerp(x, VW - x - e.offsetWidth, i / (p.w.length - 1)) - x - e.offsetLeft;
+        e.style.transform = k > 0 ? 'translate(' + tw * out4(u) * back + 'px,' + drop * land(u, .12) * back + 'px) rotate(' + lean[i % 10] * k + 'deg)' : '';
+      });
+    },
+    /* a glass dome keeps busy hands off the ad */
+    function (p, c, g) {
+      var A = area(), gr = A.y + A.h, cx = A.x + A.w / 2, w = Math.min(A.w * .5, A.h * .58), h = Math.min(A.h * .66, w * 1.3), x = cx - w / 2, y = gr - h, grow = seg(g, .02, .95), dw = w * 1.36, dh = h * 1.24, i, q;
+      c.fillStyle = '#2b3442'; rr(c, cx - dw * .62, gr, dw * 1.24, 22, 3); c.fill();
+      c.fillStyle = '#fff'; rr(c, x, y, w, h, 8); c.fill(); c.fillStyle = RED; c.fillRect(x + 12, y + 12, w - 24, h * .42);
+      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(cx - h * .05, y + 12 + h * .14); c.lineTo(cx + h * .07, y + 12 + h * .21); c.lineTo(cx - h * .05, y + 12 + h * .28); c.fill();
+      c.fillStyle = INK; c.font = '600 ' + Math.max(13, w * .07) + 'px Geist,sans-serif'; c.textAlign = 'left'; c.fillText('Sales from this ad', x + 14, y + h * .56);
+      c.strokeStyle = GREEN; c.lineWidth = 5; c.lineJoin = c.lineCap = 'round'; c.beginPath();
+      for (i = 0; i <= 30; i++) { q = i / 30 * (.3 + .7 * grow); c.lineTo(x + 16 + (w - 32) * q, y + h * .93 - h * .3 * (q * q * .75 + q * .2 + Math.sin(q * 17) * .035)); } c.stroke();
+      c.save(); c.translate(0, lerp(-gr - 60, 0, land(seg(g, .2, .36), .05))); c.beginPath(); c.moveTo(cx - dw / 2, gr); c.lineTo(cx - dw / 2, gr - dh + dw * .42); c.bezierCurveTo(cx - dw / 2, gr - dh - dw * .13, cx + dw / 2, gr - dh - dw * .13, cx + dw / 2, gr - dh + dw * .42); c.lineTo(cx + dw / 2, gr); c.closePath();
+      c.fillStyle = 'rgba(190,215,235,.13)'; c.fill(); c.strokeStyle = '#dfe9f0'; c.lineWidth = 4; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 7; c.beginPath(); c.moveTo(cx - dw * .41, gr - dh * .2); c.lineTo(cx - dw * .41, gr - dh * .58); c.stroke();
+      c.fillStyle = '#dfe9f0'; c.beginPath(); c.arc(cx, gr - dh - 10, 11, 0, 7); c.fill(); c.restore();
+      var m = seg(g, .4, .92) * 3, n = Math.floor(m), r = m - n, go = r < .42 ? io3(r / .42) : 1 - out4((r - .42) / .58), side = n % 2 ? -1 : 1, ex = cx + side * (dw / 2 + 4), ey = gr - dh * [.5, .62, .3, .3][n];
+      c.globalAlpha = seg(g, .36, .42) * (1 - seg(g, .9, .96));
+      if (r > .4 && r < .62) { c.strokeStyle = '#ffc93c'; c.lineWidth = 5; [-.9, -.3, .3, .9].forEach(function (a) { var d = 16 + (r - .4) * 160, aa = side > 0 ? a : Math.PI - a; c.beginPath(); c.moveTo(ex + Math.cos(aa) * d, ey + Math.sin(aa) * d); c.lineTo(ex + Math.cos(aa) * (d + 14), ey + Math.sin(aa) * (d + 14)); c.stroke(); }); }
+      c.save(); c.translate(lerp(cx + side * dw * 1.05, ex, go), lerp(ey + 90, ey, go)); c.scale(side * 1.25, 1.25); c.rotate((1 - go) * .25);
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(27, 18); c.lineTo(15, 20); c.lineTo(22, 33); c.lineTo(16, 36); c.lineTo(9, 23); c.lineTo(0, 31); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); c.restore(); c.globalAlpha = 1;
+    },
+    /* the scale decides */
+    function (p, c, g) {
+      var A = area(), gr = A.y + A.h, cx = A.x + A.w / 2, L = A.w * .34, top = A.y + A.h * .12, n = 3, hit = 0, i, sz = Math.min(A.w, A.h) * .17;
+      for (i = 0; i < n; i++) hit += seg(g, .16 + i * .11, .22 + i * .11);
+      var an = -.3 * out4(seg(g, 0, .1)) + hit * .055, sl = seg(g, .56, .64), shk = sl >= 1 && g < .72 && !RM ? Math.sin(g * 700) * 7 * (1 - seg(g, .64, .72)) : 0;
+      c.save(); c.translate(shk, shk * .6); c.fillStyle = INK; c.fillRect(cx - 7, top, 14, gr - top); rr(c, cx - A.w * .17, gr - 14, A.w * .34, 14, 3); c.fill();
+      c.save(); c.translate(cx, top); c.rotate(an); c.fillRect(-L - 8, -7, L * 2 + 16, 14); c.restore(); c.beginPath(); c.arc(cx, top, 17, 0, 7); c.fillStyle = RED; c.fill();
+      font(c, 19); c.textAlign = 'center';
+      [-1, 1].forEach(function (d) {
+        var ex = cx + Math.cos(an) * L * d, ey = top + Math.sin(an) * L * d, r = A.w * .145, py = ey + A.h * .42;
+        c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(ex - r, py); c.lineTo(ex, ey); c.lineTo(ex + r, py); c.stroke();
+        c.fillStyle = INK; c.beginPath(); c.moveTo(ex - r - 6, py); c.lineTo(ex + r + 6, py); c.quadraticCurveTo(ex, py + r * .62, ex - r - 6, py); c.fill();
+        if (d < 0) { c.fillStyle = '#2b3442'; rr(c, ex - sz * .62, py - sz * 1.15, sz * 1.24, sz * 1.15, 4); c.fill(); }
+        else for (i = 0; i < n; i++) { var u = seg(g, .1 + i * .11, .22 + i * .11); if (u <= 0) continue; var yy = lerp(A.y - 180, py - sz * .16 - i * sz * .27, u * u); c.fillStyle = GREEN; rr(c, ex - sz * .5, yy - sz * .12, sz, sz * .23, 5); c.fill(); c.fillStyle = '#7fd6a3'; c.fillRect(ex - sz * .34, yy - sz * .02, sz * .68, 3); }
+        c.fillStyle = INK; c.fillText(d < 0 ? 'What I cost' : 'What I make you', ex, py + r * .34 + 30);
+      });
+      c.restore();
+      if (sl > 0) { var z = lerp(3.4, 1, sl * sl), k = Math.min(A.w * .4, A.h * .5); c.save(); c.translate(cx + shk, A.y + A.h * .4); c.rotate(-.16); c.scale(z, z); c.globalAlpha = Math.min(1, sl * 1.6); c.fillStyle = 'rgba(223,229,233,.95)'; c.strokeStyle = RED; c.lineWidth = 12; rr(c, -k * .62, -k * .36, k * 1.24, k * .72, 8); c.fill(); c.stroke(); c.fillStyle = RED; c.font = '900 ' + k * .56 + 'px Anybody,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('NO', 0, k * .03); c.restore(); }
+    }
+  ];
+  scene(sec, function () {
+    var pp = progress(sec); s = RM ? pp : lerp(s, pp, ez(.13)); var f = Math.min(2.999, s * 3.02);
+    P.forEach(function (p, k) {
+      var u = k ? io3(seg(f, k - .14, k + .04)) : 1, gone = k < 2 ? seg(f, k + .9, k + 1.05) : 0;
+      p.style.transform = 'translate3d(0,' + (1 - u) * 100 + '%,0)'; p.style.visibility = u > 0 && gone < 1 ? 'visible' : 'hidden'; if (u <= 0 || gone >= 1) return;
+      var g = RM ? .9 : clamp(f - k, 0, 1), o = seg(g, [.66, .4, .66][k], [.78, .52, .76][k]); art[k](p, fit(p), g);
+      p.o.style.opacity = o; p.o.style.transform = 'translateY(' + (1 - out4(o)) * 24 + 'px)';
+    });
+    h2.style.color = f > 1 && f < 2 ? '#fff' : INK;
   });
 })();
 
