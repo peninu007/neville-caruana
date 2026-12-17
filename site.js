@@ -61,6 +61,7 @@ $$('canvas[data-liquid]').forEach(function (cv) {
   var flat = new Float32Array(N * 3);
   scene(cv, function (t) {
     if (ready === false) load();
+    if (scrollY > VH * 1.1 && cv.closest('.hero')) return;
     if (!ready) return;
     var b = cv.getBoundingClientRect(), k = cv.id ? 1 : Math.min(1, 1300 / b.width), w = Math.round(b.width * k), h = Math.round(b.height * k);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }

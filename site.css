@@ -50,7 +50,6 @@ canvas.sky{display:block}
 .intro{left:0;right:0;bottom:0;padding:170px var(--pad) 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;background:radial-gradient(36rem 100% at 0 100%,rgba(223,229,233,.97) 40%,rgba(223,229,233,0))}
 .intro p{max-width:18em;font-size:1.1rem;font-weight:500}
 .intro strong{display:block;font-family:var(--disp);font-weight:850;font-stretch:110%;font-size:1.6rem;letter-spacing:-.015em;line-height:1.08;margin-bottom:8px}
-.intro .btn{background:var(--ink);box-shadow:0 6px 0 #55606b}.intro .btn:hover{box-shadow:0 9px 0 #55606b}
 
 /* money meter */
 .meter{background:var(--ink);color:#fff;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:100px var(--pad) 70px}
@@ -330,8 +329,8 @@ nav.solid .btn.sm{background:var(--red);color:#fff;box-shadow:0 4px 0 #93110a}
 
 /* contact: the real photo, no red wall */
 @media (max-width:820px){
-  .me{height:min(66svh,122vw);bottom:150px}
-  .intro{padding:70px var(--pad) 26px;flex-direction:column;align-items:stretch;gap:20px;background:linear-gradient(transparent,rgba(223,229,233,.96) 34%)}
+  .me{height:min(72svh,132vw);bottom:84px}
+  .intro{padding:70px var(--pad) 26px;flex-direction:column;align-items:stretch;gap:20px;background:linear-gradient(transparent,rgb(223,229,233) 34%)}
   .intro p{max-width:none}
 }
 @media (prefers-reduced-motion:reduce){
@@ -342,9 +341,9 @@ nav.solid .btn.sm{background:var(--red);color:#fff;box-shadow:0 4px 0 #93110a}
 }
 
 /* boat: a whole day on the water */
-.away{height:560vh;position:relative;background:#16454a;color:#fff}
-.away.still{height:100svh}
-.away .pin{min-height:500px}
+#away{height:560vh;position:relative;background:#16454a;color:#fff}
+#away.still{height:100svh}
+#away .pin{min-height:500px}
 #sea{position:absolute;inset:0;width:100%;height:100%;display:block}
 #boat{position:absolute;margin:0;left:calc(var(--pad) + 1vw);top:6%;height:88%;aspect-ratio:1240/2202;z-index:2;border-radius:6px;overflow:hidden;box-shadow:0 30px 70px rgba(3,18,24,.42);will-change:transform}
 #boat img{width:100%;height:100%;display:block}
@@ -354,7 +353,7 @@ nav.solid .btn.sm{background:var(--red);color:#fff;box-shadow:0 4px 0 #93110a}
 .day{position:absolute;z-index:2;left:calc(var(--pad) + 1vw + 49.5svh + 5vw);right:var(--pad);top:6%;bottom:6%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:clamp(24px,4vw,70px);align-items:end;opacity:0}
 .clock{grid-column:1/-1;align-self:start;font-family:var(--disp);font-weight:900;font-size:min(15.5vw,37svh);line-height:.84;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:-.03em;padding-top:.06em;text-shadow:0 4px 50px rgba(5,30,36,.28)}
 .clock small{font-size:.28em;letter-spacing:-.02em;margin-left:.18em}
-.away .sub{position:relative;grid-column:2;grid-row:2;align-self:start;margin-top:3svh;font-size:clamp(1.05rem,1.35vw,1.4rem);line-height:1.4;font-weight:500;text-shadow:0 1px 14px rgba(5,30,36,.6)}
+#away .sub{position:relative;grid-column:2;grid-row:2;align-self:start;margin-top:3svh;font-size:clamp(1.05rem,1.35vw,1.4rem);line-height:1.4;font-weight:500;text-shadow:0 1px 14px rgba(5,30,36,.6)}
 .sub span,.sub strong{display:block;transition:opacity .4s,transform .6s var(--ease)}
 .sub strong{position:absolute;inset:0 0 auto 0;font-family:var(--disp);font-weight:850;font-size:1.28em;line-height:1.12;letter-spacing:-.015em;opacity:0;transform:translateY(24px)}
 .sub strong.on{opacity:1;transform:none}.sub span.off{opacity:0;transform:translateY(-20px)}
@@ -390,7 +389,7 @@ nav.solid .btn.sm{background:var(--red);color:#fff;box-shadow:0 4px 0 #93110a}
   .day{left:var(--pad);right:var(--pad);top:74px;bottom:22px;display:block}
   .clock{position:absolute;right:0;top:4px;left:calc(19.7svh + 16px);font-size:calc((100vw - 19.7svh - 60px)/3.25);white-space:normal;line-height:.9}
   .clock small{display:block;margin:.1em 0 0}
-  .away .sub{position:absolute;left:calc(19.7svh + 16px);right:0;top:calc((100vw - 19.7svh - 60px)/3.25*1.5 + 4px);margin:0;font-size:1rem;line-height:1.35}
+  #away .sub{position:absolute;left:calc(19.7svh + 16px);right:0;top:calc((100vw - 19.7svh - 60px)/3.25*1.5 + 4px);margin:0;font-size:1rem;line-height:1.35}
   .sub strong{font-size:1.2rem}
   .chat{position:absolute;left:0;right:0;bottom:calc(31vw + 52px);height:auto;font-size:1.06rem}
   .th p{padding:.65em .95em}
