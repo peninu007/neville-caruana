@@ -25,42 +25,111 @@ function tick(t) { DT = clamp((t - lastT) / 1000, .001, .12); lastT = t; for (va
 addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; }, { passive: true });
 addEventListener('resize', function () { VW = innerWidth; VH = innerHeight; });
 
-/* ---------- hero poster: letters rise, then lean towards the pointer ---------- */
-(function () {
-  var hero = $('#top'), t0 = 0, L = [], mx = 0, my = 0, gx = VW * .7, gy = VH * .3;
-  $$('.l1, .l2 span', hero).forEach(function (el) {
-    var t = el.textContent; el.textContent = '';
-    t.split(' ').forEach(function (w, wi, all) {
-      var s = document.createElement('span'); s.style.display = 'inline-block';
-      w.split('').forEach(function (c) { var i = document.createElement('i'); i.textContent = c; s.appendChild(i); L.push({ el: i, w: 106, row: L.length < 11 ? 0 : 1 }); });
-      el.appendChild(s); if (wi < all.length - 1) el.appendChild(document.createTextNode(' '));
-    });
+/* ---------- liquid photo: ripples trail behind the pointer ---------- */
+$$('canvas[data-liquid]').forEach(function (cv) {
+  if (RM) { cv.remove(); return; }
+  var gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+  if (!gl) { cv.remove(); return; }
+  var N = 10, amp = +cv.dataset.amp, fy = +(cv.dataset.fy || .5), ready = false, ratio = 1, trail = [], head = 0, lx = -1, ly = -1;
+  for (var i = 0; i < N; i++) trail.push([0, 0, -9]);
+  var fs = 'precision mediump float;uniform sampler2D u;uniform vec2 r;uniform float t,ir,a,fy;uniform vec3 p[' + N + '];' +
+    'void main(){vec2 s=gl_FragCoord.xy/r;s.y=1.-s.y;float ar=r.x/r.y;vec2 o=vec2(0.);' +
+    'for(int i=0;i<' + N + ';i++){float g=t-p[i].z;if(g>0.&&g<2.2){vec2 d=(s-p[i].xy)*vec2(ar,1.);float l=length(d)+.0001;float w=sin(l*44.-g*11.)*exp(-l*7.)*exp(-g*2.3)*smoothstep(0.,.12,g);o+=d/l*w;}}' +
+    'o*=.016*a;o+=vec2(sin(s.y*9.+t*.7),cos(s.x*7.+t*.6))*.0022*a;' +
+    'vec2 c=s;if(ar>ir)c.y=(s.y-fy)*(ir/ar)+fy;else c.x=(s.x-.5)*(ar/ir)+.5;' +
+    'gl_FragColor=vec4(texture2D(u,c+o*1.5).r,texture2D(u,c+o).g,texture2D(u,c+o*.5).b,1.);}';
+  function sh(type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(pr, x); }
+  var pr = gl.createProgram();
+  sh(gl.VERTEX_SHADER, 'attribute vec2 q;void main(){gl_Position=vec4(q,0.,1.);}'); sh(gl.FRAGMENT_SHADER, fs);
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'q'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'q'), 2, gl.FLOAT, false, 0, 0);
+  var U = {}; ['r', 't', 'ir', 'a', 'fy', 'p'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+  cv.style.opacity = 0;
+  function load() {
+    if (ready === null) return; ready = null;
+    var im = new Image(); im.onload = function () {
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); });
+      ratio = im.width / im.height; ready = true; cv.style.opacity = 1;
+    }; im.src = cv.dataset.liquid;
+  }
+  var flat = new Float32Array(N * 3);
+  scene(cv, function (t) {
+    if (ready === false) load();
+    if (!ready) return;
+    var b = cv.getBoundingClientRect(), k = cv.id ? 1 : Math.min(1, 1300 / b.width), w = Math.round(b.width * k), h = Math.round(b.height * k);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+    var x = (mouse.x - b.left) / b.width, y = (mouse.y - b.top) / b.height;
+    if (mouse.on && Math.hypot(x - lx, y - ly) > .035) { trail[head] = [x, y, t]; head = (head + 1) % N; lx = x; ly = y; }
+    if (!mouse.on && Math.random() < .012) { trail[head] = [Math.random(), Math.random(), t]; head = (head + 1) % N; }
+    for (var i = 0; i < N; i++) { flat[i * 3] = trail[i][0]; flat[i * 3 + 1] = trail[i][1]; flat[i * 3 + 2] = trail[i][2]; }
+    gl.uniform2f(U.r, w, h); gl.uniform1f(U.t, t); gl.uniform1f(U.ir, ratio); gl.uniform1f(U.a, amp); gl.uniform1f(U.fy, fy); gl.uniform3fv(U.p, flat);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   });
-  var base = null;
-  function place() { base = L.map(function (o) { var r = o.el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2 + scrollY]; }); }
-  addEventListener('resize', function () { base = null; });
-  if (document.fonts) document.fonts.ready.then(function () { base = null; });
-  scene(hero, function (t) {
+});
+
+/* ---------- hero: stretchy name behind and in front of Neville ---------- */
+(function () {
+  var hero = $('#top'), me = $('#me'), meImg = $('img', me);
+  var B = $('#nmBack'), F = $('#nmFront'), cb = B.getContext('2d'), cf = F.getContext('2d');
+  var lines = ['NEVILLE', 'CARUANA'], font = '900 200px Anybody, Arial Black, sans-serif', box = {}, t0 = 0;
+  var gx = VW * .5, gy = VH * .4, mx = 0, my = 0;
+  function measure() {
+    cb.setTransform(1, 0, 0, 1, 0, 0); cb.font = font;
+    'NEVILCARU'.split('').forEach(function (c) { var m = cb.measureText(c); box[c] = { l: m.actualBoundingBoxLeft, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, h: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent }; });
+  }
+  measure();
+  if (document.fonts && document.fonts.load) document.fonts.load(font, 'NEVILCARU').then(measure);
+  function draw(t) {
     if (!t0) t0 = t;
-    var y = scrollY; if (y > VH) return;
-    var a = RM ? 9 : t - t0;
-    if (!base && a > 1.9) place();
-    var tx = mouse.on ? mouse.x : VW * (.5 + .45 * Math.sin(t * .8)), ty = mouse.on ? mouse.y : VH * .3;
-    gx = lerp(gx, tx, ez(.08)); gy = lerp(gy, ty, ez(.08)); mx = lerp(mx, tx / VW - .5, ez(.06)); my = lerp(my, ty / VH - .5, ez(.06));
-    L.forEach(function (o, i) {
-      var k = out4(seg(a, .15 + i * .05, 1.05 + i * .05));
-      if (a < 2.4) o.el.style.transform = 'translateY(' + (1 - k) * 130 + 'vh) rotate(' + (1 - k) * (i % 2 ? 24 : -24) + 'deg)';
-    });
-    if (base && !RM) {
-      var g = L.map(function (o, i) { return Math.exp(-Math.pow((base[i][0] - gx) / (VW * .15), 2) - Math.pow((base[i][1] - gy) / (VH * .5), 2)); });
-      [0, 1].forEach(function (r) {
-        var n = 0, m = 0; L.forEach(function (o, i) { if (o.row === r) { n++; m += g[i]; } }); m /= n;
-        L.forEach(function (o, i) { if (o.row !== r) return; o.w = lerp(o.w, clamp(106 + (g[i] - m) * 46, 62, 150), ez(.16)); o.el.style.fontVariationSettings = '"wdth" ' + o.w.toFixed(1) + ',"wght" 900'; });
+    if (scrollY > VH * 1.1) return;
+    var p = 0, dpr = Math.min(devicePixelRatio || 1, 1.75), W = B.clientWidth, H = B.clientHeight, small = W < 820;
+    if (B.width !== Math.round(W * dpr) || B.height !== Math.round(H * dpr)) { [B, F].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }); }
+    var a = seg(p, 0, .36), e = io3(a), tx, ty;
+    if (mouse.on) { tx = mouse.x; ty = mouse.y; } else { tx = W * (.5 + .42 * Math.sin(t * .7)); ty = H * (.42 + .25 * Math.sin(t * .9)); }
+    if (RM) { tx = W / 2; ty = H * .4; }
+    gx = lerp(gx, tx, ez(.07)); gy = lerp(gy, ty, ez(.07));
+    mx = lerp(mx, (tx / W - .5), ez(.06)); my = lerp(my, (ty / H - .5), ez(.06));
+    if (a < 1) {
+      var pad = small ? 14 : 30, top = small ? 66 : 74, bot = small ? H * .33 : 46, gap = small ? 5 : 9, full = H - top - bot - gap;
+      var split = clamp(.5 + (.42 - gy / H) * .42, .3, .7), hs = [full * split, full * (1 - split)], y = top;
+      [cb, cf].forEach(function (c) { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, B.width, B.height); c.font = font; });
+      cb.fillStyle = '#f0281e'; cf.strokeStyle = '#fff';
+      lines.forEach(function (ln, li) {
+        var n = ln.length, tot = W - pad * 2 - gap * (n - 1), wt = [], sum = 0, i;
+        for (i = 0; i < n; i++) {
+          var cx = pad + (W - pad * 2) * (i + .5) / n, d = (cx - gx) / (W * .17);
+          var v = (box[ln[i]].w / box.N.w) * (.62 + 1.5 * Math.exp(-d * d)); wt.push(v); sum += v;
+        }
+        var x = pad, yy = y + (li ? 1 : -1) * e * H * .75;
+        for (i = 0; i < n; i++) {
+          var b = box[ln[i]], w = tot * wt[i] / sum, k = RM ? 1 : out4(seg(t - t0, .08 * i + li * .18, .08 * i + li * .18 + 1.1));
+          var h = hs[li] * k, sx = w / b.w, sy = Math.max(.001, h / b.h), oy = li ? yy + (hs[li] - h) : yy;
+          [cb, cf].forEach(function (c) { c.setTransform(dpr * sx, 0, 0, dpr * sy, dpr * (x + b.l * sx), dpr * (oy + b.a * sy)); });
+          cb.fillText(ln[i], 0, 0);
+          cf.lineWidth = 2.6 / Math.sqrt(sx * sy); cf.globalAlpha = k * .95; cf.strokeText(ln[i], 0, 0);
+          x += w + gap;
+        }
+        y += hs[li] + gap;
       });
     }
-    $('#sky').style.transform = 'translate3d(' + (mx * 18) + 'px,' + (y * .22 + my * 6) + 'px,0) scale(' + (1.04 + (RM ? 0 : (1 - out4(seg(a, 0, 2))) * .12)) + ')';
-    $('#h1').style.transform = 'translateY(' + y * .3 + 'px)';
-  }).vis = true;
+    if (a < 1) {
+      var mr = meImg.getBoundingClientRect(), hr = B.getBoundingClientRect(), fx = mr.left - hr.left + mr.width * .42, fyy = mr.top - hr.top + mr.height * .23, R = mr.width * .36;
+      cf.setTransform(dpr, 0, 0, dpr * 1.12, 0, -fyy * dpr * .12); cf.globalAlpha = 1; cf.globalCompositeOperation = 'destination-out';
+      var gr = cf.createRadialGradient(fx, fyy, R * .62, fx, fyy, R); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'transparent'); cf.fillStyle = gr;
+      cf.fillRect(fx - R, fyy - R, R * 2, R * 2); cf.globalCompositeOperation = 'source-over';
+    }
+    B.style.visibility = a < 1 ? '' : 'hidden';
+    F.style.opacity = 1 - seg(p, 0, .2);
+    var rise = RM ? 1 : out4(seg(t - t0, .5, 1.7));
+    me.style.transform = 'translate3d(' + (-mx * 34) + 'px,' + ((1 - rise) * H * .9 - my * 10 + (small ? e * 200 : 0)) + 'px,0) scale(' + (1 + e * .5) + ')';
+  }
+  scene(hero, draw).vis = true;
 })();
 
 /* ---------- money meter: $1,000,000 / 30 days ---------- */

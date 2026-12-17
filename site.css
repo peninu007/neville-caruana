@@ -38,20 +38,19 @@ nav a:not(.btn):not(.logo):hover{text-decoration:underline;text-decoration-thick
 .logo:hover .hd{animation:hop .6s var(--ease)}
 @keyframes hop{30%{transform:translateY(-22px) scale(.92,1.1)}62%{transform:translateY(3px) scale(1.14,.82)}}
 
-/* hero poster */
-.hero{position:sticky;top:0;height:100vh;height:100svh;min-height:500px;overflow:hidden;background:var(--red);color:#fff}
+/* hero: city, name, Neville, outline of the name */
+.hero{position:sticky;top:0;height:100vh;height:100svh;min-height:480px;overflow:hidden;background:var(--fog)}
 .hero~section{position:relative;z-index:1}
-.hero h1{position:absolute;inset:0;font-family:var(--disp);font-weight:900;line-height:.8;letter-spacing:-.02em}
-.hero .l{position:absolute;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;white-space:pre;font-size:min(10.4vw,23vh)}
-.hero .l1{top:clamp(86px,15vh,150px);justify-content:center}
-.hero .l2{top:calc(clamp(86px,15vh,150px) + min(10.4vw,23vh)*.98);}
-.hero .l1>span:not(:last-child){margin-right:.2em}
-.hero .l i{font-style:normal;display:inline-block;will-change:transform;font-variation-settings:"wdth" 106,"wght" 900}
-.fig{position:absolute;left:50%;bottom:0;height:138svh;aspect-ratio:1123/1708;transform:translateX(-39%);will-change:transform;pointer-events:none}
-.fig img{width:100%;height:100%}
-.pitch{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
-.pitch p{font-size:clamp(1.1rem,1.6vw,1.5rem);font-weight:600;max-width:13em;line-height:1.3}
-.go{display:flex;flex-direction:column;gap:20px;width:230px}
+.hero>*{position:absolute}
+.sky{inset:-4%;width:108%;height:108%;object-fit:cover}
+canvas.sky{display:block}
+.nm{inset:0;width:100%;height:100%;pointer-events:none}
+.mewrap{inset:0;pointer-events:none;transform-origin:50% 100%}
+.me{position:absolute;left:50%;bottom:0;height:min(84svh,106vw);width:auto;max-width:none;transform:translateX(-50%);will-change:transform}
+.intro{left:0;right:0;bottom:0;padding:170px var(--pad) 34px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;background:radial-gradient(36rem 100% at 0 100%,rgba(223,229,233,.97) 40%,rgba(223,229,233,0))}
+.intro p{max-width:18em;font-size:1.1rem;font-weight:500}
+.intro strong{display:block;font-family:var(--disp);font-weight:850;font-stretch:110%;font-size:1.6rem;letter-spacing:-.015em;line-height:1.08;margin-bottom:8px}
+.intro .btn{background:var(--ink);box-shadow:0 6px 0 #55606b}.intro .btn:hover{box-shadow:0 9px 0 #55606b}
 
 /* money meter */
 .meter{background:var(--ink);color:#fff;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:100px var(--pad) 70px}
@@ -200,17 +199,6 @@ nav a:not(.btn):not(.logo):hover{text-decoration:underline;text-decoration-thick
   nav{padding:12px var(--pad)}
   nav a:not(.btn):not(.logo){display:none}
   .logo svg{height:34px}
-  .hero{min-height:560px}
-  .hero .l{font-size:min(17.9vw,13svh);flex-direction:column;align-items:flex-start}
-  .hero .l1{top:88px;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:0;white-space:pre-wrap}
-  .hero .l2{top:calc(88px + min(17.9vw,13svh)*1.84)}
-  .hero .l span{line-height:.92}
-  .fig{height:min(88svh,158vw);bottom:116px;transform:translateX(-33%)}
-  .pitch{left:0;right:0;bottom:0;padding:18px var(--pad) 20px;background:var(--ink);flex-direction:column;align-items:stretch;gap:20px}
-  .pitch p{max-width:none;font-size:1.12rem}
-  .go{width:auto;flex-direction:row;gap:12px}.go .btn{flex:1;padding:0 10px;font-size:1.05rem;min-height:58px}
-  .go .btn.light{background:var(--red);color:#fff}
-  .go .btn.line{background:#2b3038;box-shadow:0 6px 0 #4a515b}
   .meter output{font-size:25vw}
   .words{padding:92px var(--pad) 60px;min-height:0;gap:34px}
   .morph{font-size:13.2vw;min-height:4.1em}
@@ -310,15 +298,9 @@ nav.solid .btn.sm{background:var(--red);color:#fff;box-shadow:0 4px 0 #93110a}
   .truth .big{font-size:10.2vw}
 }
 
-/* hero: the real tokyo photo, letters on the sky */
-.hero{background:#b3bccb;color:var(--ink)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,14,24,.84),rgba(10,14,24,0) 40%);pointer-events:none}
-.hero .sky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;will-change:transform}
-.hero .pitch{z-index:2;color:#fff}
 .hero-on nav:not(.solid){color:var(--ink)}
 .hero-on nav:not(.solid) .btn.sm{background:var(--ink);color:#fff}
 .hero-on .logo .hd{fill:var(--red)}
-.hero .btn.light{box-shadow:0 6px 0 #8f99a8}
 
 /* page with the numbers on it */
 .tag{position:absolute;right:-10px;bottom:-13px;text-decoration:none;background:#ffc93c;color:var(--ink);font-weight:600;font-size:13px;padding:5px 10px;border-radius:3px;transform:scale(0);transition:transform .35s var(--ease)}
@@ -359,9 +341,6 @@ nav.solid .btn.sm{background:var(--red);color:#fff;box-shadow:0 4px 0 #93110a}
 .card .copy{margin-top:8px}
 
 @media (max-width:820px){
-  .hero::after{display:none}
-  .hero .sky{top:185px;height:calc(100% - 290px);object-position:50% 0;-webkit-mask:linear-gradient(180deg,transparent,#000 26%);mask:linear-gradient(180deg,transparent,#000 26%)}
-  .hero .go .btn.light{background:#fff;color:var(--ink)}
   .world{clip-path:inset(0 -60px)}
   .sites .steps{min-height:9.4em}.sites .steps b{font-size:1.25rem}.sites h2{font-size:9vw}
   .s3 img{object-position:74% 0;height:66%}
@@ -373,6 +352,33 @@ nav.solid .btn.sm{background:var(--red);color:#fff;box-shadow:0 4px 0 #93110a}
   .away h2,.away .sub,.pings{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;margin:0 var(--pad)}
   .away h2{font-size:9.6vw;margin-top:-34px}.away .sub{margin-top:14px;margin-bottom:22px}.pings{margin-bottom:34px}
   .soc{flex-direction:column;gap:5px;min-height:66px;font-size:.98rem}
+}
+/* langkawi: the whole photo */
+.away[id]{height:100svh;min-height:540px;background:#0f2522}
+.away[id]>img.all{inset:0 auto 0 clamp(0px,5vw,120px);width:auto;height:100%;aspect-ratio:1240/2202;object-fit:contain;-webkit-mask:none;mask:none}
+.away h2,.away .sub,.pings{left:calc(clamp(0px,5vw,120px) + max(56.3svh,304px) + 5vw)}
+.away .sub{top:calc(13vh + min(3.9vw,7.6vh)*3.25)}
+.pings{right:var(--pad);width:auto;max-width:560px}
+
+/* contact: the real photo, no red wall */
+.hi{background:#27324a;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,50px);padding:0 var(--pad) 0 0;align-items:end}
+.him{margin:0;align-self:stretch;display:block}
+.him img{position:sticky;top:0;width:100%;height:100%;max-height:none;min-height:100%;object-fit:cover;object-position:45% 50%}
+.env{margin-top:90px}
+.env::before{background:#151c2c}
+.env.open .flap{background:#1d263a}
+@media (max-width:820px){
+  .me{height:min(66svh,122vw);bottom:150px}
+  .intro{padding:70px var(--pad) 26px;flex-direction:column;align-items:stretch;gap:20px;background:linear-gradient(transparent,rgba(223,229,233,.96) 34%)}
+  .intro p{max-width:none}
+  .away[id]{height:auto}
+  .away[id]>img.all{position:relative;inset:auto;width:100%;height:auto}
+  .away h2,.away .sub,.pings{left:auto;right:auto;top:auto;bottom:auto;z-index:2}
+  .away h2{margin-top:30px}.away .sub{margin:14px var(--pad) 24px}.pings{margin:0 var(--pad) 40px;max-width:none}
+  .hi{grid-template-columns:minmax(0,1fr);padding:0 var(--pad)}
+  .him{width:auto;margin:0 calc(var(--pad)*-1)}
+  .him img{position:static;height:auto;min-height:0;aspect-ratio:3/4}
+  .env{margin-top:-40px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
